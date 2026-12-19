@@ -48,6 +48,7 @@ begin
   -- Re-running the file should not create second copies of the jobs.
   for j in select jobname from cron.job
             where jobname in ('lifeos-selftest-light', 'lifeos-selftest-full-0', 'lifeos-selftest-full-1',
+                              'lifeos-selftest-full-2',
                               'lifeos-diagnose', 'lifeos-questions')
   loop
     perform cron.unschedule(j.jobname);
@@ -58,16 +59,20 @@ begin
     format('select net.http_get(url := %L, timeout_milliseconds := 60000);',
            base || '/api/selftest?key=' || k || '&mode=light'));
 
-  -- Full self-test: once a day, in two halves so each fits the function limit.
+  -- Full self-test: once a day, in three parts so each fits the 300-second function
+  -- limit (halves stopped fitting: the second one ran out of time with no answer).
   perform cron.schedule('lifeos-selftest-full-0', '7 6 * * *',
     format('select net.http_get(url := %L, timeout_milliseconds := 290000);',
-           base || '/api/selftest?key=' || k || '&mode=full&of=2&part=0'));
+           base || '/api/selftest?key=' || k || '&mode=full&of=3&part=0'));
   perform cron.schedule('lifeos-selftest-full-1', '13 6 * * *',
     format('select net.http_get(url := %L, timeout_milliseconds := 290000);',
-           base || '/api/selftest?key=' || k || '&mode=full&of=2&part=1'));
+           base || '/api/selftest?key=' || k || '&mode=full&of=3&part=1'));
+  perform cron.schedule('lifeos-selftest-full-2', '19 6 * * *',
+    format('select net.http_get(url := %L, timeout_milliseconds := 290000);',
+           base || '/api/selftest?key=' || k || '&mode=full&of=3&part=2'));
 
-  -- Daily diagnosis: after both halves of the full self-test have finished.
-  perform cron.schedule('lifeos-diagnose', '25 6 * * *',
+  -- Daily diagnosis: after all three parts of the full self-test have finished.
+  perform cron.schedule('lifeos-diagnose', '27 6 * * *',
     format('select net.http_get(url := %L, timeout_milliseconds := 290000);',
            base || '/api/diagnose?key=' || k || '&hours=24'));
 

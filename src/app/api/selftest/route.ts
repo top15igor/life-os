@@ -53,7 +53,10 @@ export async function GET(req: NextRequest) {
 
   // Явная кодировка: без неё Safari показывает русские названия сценариев
   // кракозябрами, и отчёт становится нечитаемым именно там, где его читают глазами.
-  return NextResponse.json({ ok: res.failed === 0, alerted, ...res }, {
+  // ok — вердикт прогона, passed — сколько сценариев прошло. Раньше ...res
+  // стоял последним и затирал ok числом прошедших: 40 вместо false.
+  const { ok: passed, ...rest } = res;
+  return NextResponse.json({ ...rest, passed, ok: res.failed === 0, alerted }, {
     headers: { "content-type": "application/json; charset=utf-8" },
   });
 }

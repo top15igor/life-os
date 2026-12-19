@@ -46,17 +46,28 @@ jobs:
           if [ "${{ github.event.schedule }}" = "7 6 * * *" ]; then MODE="full"; fi
           if [ -n "${{ github.event.inputs.mode }}" ]; then MODE="${{ github.event.inputs.mode }}"; fi
           echo "mode=$MODE"
+          # pipefail: таймаут curl должен ронять шаг сам, а не прятаться за tee
+          # и всплывать дальше как непонятная ошибка разбора пустого JSON.
+          set -o pipefail
+          # Вердикт — по числу упавших сценариев: поле ok в ответе раньше
+          # затиралось счётчиком прошедших, и провалы сценариев шаг не видел.
+          check() { python3 -c "import json,sys; d=json.load(open('result.json')); sys.exit(0 if d.get('failed', 1) == 0 else 1)"; }
           if [ "$MODE" = "full" ]; then
-            # Обе половины подряд с явными номерами: авточередование по времени
-            # при запусках в 6:07 и 18:07 выбирало бы одну и ту же половину вечно.
-            curl -fsS --max-time 300 "${APP_URL}/api/selftest?key=${CRON_SECRET}&mode=full&of=2&part=0" | tee result.json
-            python3 -c "import json,sys; d=json.load(open('result.json')); sys.exit(0 if d.get('ok') else 1)"
-            curl -fsS --max-time 300 "${APP_URL}/api/selftest?key=${CRON_SECRET}&mode=full&of=2&part=1" | tee result.json
+            # Три части подряд, как в админке: половины перестали влезать в
+            # 300 секунд функции, и вторая часть обрывалась без ответа.
+            # Провал одной части не отменяет остальные: гоняем все, падаем в конце.
+            BAD=0
+            for P in 0 1 2; do
+              curl -fsS --max-time 300 "${APP_URL}/api/selftest?key=${CRON_SECRET}&mode=full&of=3&part=${P}" | tee result.json || BAD=1
+              echo
+              check || BAD=1
+            done
+            exit $BAD
           else
             curl -fsS --max-time 300 "${APP_URL}/api/selftest?key=${CRON_SECRET}&mode=light" | tee result.json
+            echo
+            check
           fi
-          # Падение шага = красный прогон в Actions, чтобы поломка была видна и там.
-          python3 -c "import json,sys; d=json.load(open('result.json')); sys.exit(0 if d.get('ok') else 1)"
         env:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
