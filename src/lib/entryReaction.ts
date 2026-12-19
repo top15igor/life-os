@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
 import { getChatVoice, voiceLine } from "./chatVoice";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // «Реакция друга» под разбором записи: одна короткая живая реплика от AI-друга
 // в выбранном пользователем тоне/стиле. НЕ пересказывает запись и не меняет факты —
@@ -30,9 +31,8 @@ export async function friendReaction(userId: string, entryText: string, lang = "
 Стиль речи (пользователь выбрал сам): ${voiceLine(tone, style)}.
 Отвечай на ${LANG_CODE[lang] || LANG_CODE.ru} языке. Без пересказа записи, без списков, без markdown и без кавычек. Верни только саму реплику.`;
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 120,
-      temperature: 0.7,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "reaction", "haiku", (m as any).usage);

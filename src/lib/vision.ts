@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { rulesHint, rulesBlock } from "./sortShelf";
 import { logClaude } from "./usage";
 import { deriveFolder } from "./memoryFolders";
+import { MODEL_SMART } from "@/lib/models";
 
 export const MEM_CATEGORIES = ["document", "moment", "thing", "person", "place", "project", "info", "other"];
 
@@ -53,7 +54,7 @@ export async function analyzeText(text: string, fileName: string | undefined, us
   const body = (text || "").trim().slice(0, 24000);
   const prompt = `Ты — «Визуальная память» дневника LIFE OS. Ниже ТЕКСТ файла${fileName ? ` «${fileName}»` : ""}. Опиши его СМЫСЛ по-человечески и извлеки важные данные. Заполни describe_image: category (для договоров/свидетельств/чеков/справок — document), человеческий title, короткий summary одной фразой, важные fields (реальные данные — даты, номера, стороны, суммы, адреса — не выдумывай), date если есть, confidence.${rulesBlock(hint)}\n\nТЕКСТ:\n${body}`;
   const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART,
     max_tokens: 1500,
     tools: [toolWith(hint)],
     tool_choice: { type: "tool", name: "describe_image" },
@@ -78,7 +79,7 @@ export async function analyzeDocument(base64: string, userId?: string): Promise<
   const hint = userId ? await rulesHint(userId) : "";
   const prompt = `Ты — «Визуальная память» дневника LIFE OS. Перед тобой документ (PDF). Опиши его СМЫСЛ по-человечески и извлеки важные данные. Заполни describe_image: category (для договоров/свидетельств/чеков/справок — document), человеческий title, короткий summary одной фразой, важные fields (реальные данные — даты, номера, стороны, суммы, адреса — не выдумывай), date если есть, confidence. ВАЖНО: если это удостоверение личности, паспорт, виза, права, гарантия или страховка и виден СРОК ДЕЙСТВИЯ (на укр. «Дата закінчення строку дії», Date of expiry, «действителен до», «valid until») — ОБЯЗАТЕЛЬНО добавь отдельное поле с label «Действителен до» и value датой в формате ГГГГ-ММ-ДД (сконвертируй из любого вида, напр. «24 ЖОВ/OCT 27» → 2027-10-24). Не путай с датой выдачи.${rulesBlock(hint)}`;
   const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART,
     max_tokens: 1500,
     tools: [toolWith(hint)],
     tool_choice: { type: "tool", name: "describe_image" },
@@ -105,7 +106,7 @@ export async function analyzeImage(base64: string, mediaType: string, userId?: s
   const hint = userId ? await rulesHint(userId) : "";
   const prompt = `Ты — «Визуальная память» дневника LIFE OS. Посмотри на изображение и опиши его СМЫСЛ для человека (НЕ технический OCR, не сырой текст). Заполни describe_image: category, человеческий title, короткий summary, важные fields (только реально видимые данные — не выдумывай), date если видна, confidence по чёткости. Если фото нечёткое или непонятное — confidence: low. ВАЖНО про category: скриншот поста соцсети, переписки, приложения, мема, видео или веб-страницы — это НЕ «moment» (moment только для реальных личных фото из жизни). Такой скриншот относи к info (полезная информация) или document, но не к moment. ВАЖНО: если это удостоверение личности, паспорт, виза, права, гарантия или страховка и виден СРОК ДЕЙСТВИЯ (на укр. «Дата закінчення строку дії», Date of expiry, «действителен до», «valid until») — ОБЯЗАТЕЛЬНО добавь отдельное поле с label «Действителен до» и value датой в формате ГГГГ-ММ-ДД (сконвертируй из любого вида, напр. «24 ЖОВ/OCT 27» → 2027-10-24). Не путай с датой выдачи.${rulesBlock(hint)}`;
   const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART,
     max_tokens: 1200,
     tools: [toolWith(hint)],
     tool_choice: { type: "tool", name: "describe_image" },

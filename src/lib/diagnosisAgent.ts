@@ -4,6 +4,7 @@ import { sendMessage } from "./telegram";
 import { logClaude } from "./usage";
 import { errorDigest, type ErrorGroup } from "./errorLog";
 import { addAdminTask, getAdminTasks } from "./adminTasks";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Агент-диагност.
 //
@@ -125,11 +126,11 @@ const SYS = `Ты — инженер, который каждое утро ра�
 Верни ТОЛЬКО JSON: {"issues":[{"title":"","severity":1,"impact":"","where":"","hypothesis":"","fix":""}]}`;
 
 async function ask(prompt: string): Promise<Issue[]> {
-  const models = ["claude-sonnet-5", "claude-sonnet-4-6"]; // если новой модели нет — работаем на текущей
+  const models = [MODEL_SMART]; // если новой модели нет — работаем на текущей
   for (const model of models) {
     try {
       const m = await client().messages.create({
-        model, max_tokens: 2000, temperature: 0.2,
+        model, ...SMART_OPTS, max_tokens: 2000 + THINK_ROOM,
         system: SYS,
         messages: [{ role: "user", content: prompt }],
       });

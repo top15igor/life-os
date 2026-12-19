@@ -10,6 +10,7 @@ import { getAccountFacts, appCheatsheet } from "./accountFacts";
 import { getLifeFacts } from "./lifeFacts";
 import { talkBlock } from "./talkLog";
 import { isOwner, architectureFacts } from "./architectureFacts";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Действия, которые компаньон может ВЫПОЛНЯТЬ прямо в беседе (как Джарвис).
 // Берём из общего набора бота, исключая роутер-заглушки и опасное удаление.
@@ -282,7 +283,7 @@ export async function talkToCompanion(
 
   // 3) Цикл: модель может вызвать веб-поиск (pause_turn) или действие (tool_use).
   //    На действие — выполняем через runAction и возвращаем результат как tool_result.
-  let resp = await client.messages.create({ model: "claude-sonnet-4-6", max_tokens: 1024, system, tools, messages } as any);
+  let resp = await client.messages.create({ model: MODEL_SMART, ...SMART_OPTS, max_tokens: 1024 + THINK_ROOM, system, tools, messages } as any);
   logClaude(userId, "companion", "sonnet", (resp as any).usage);
 
   let guard = 0;
@@ -309,7 +310,7 @@ export async function talkToCompanion(
     } else {
       break;
     }
-    resp = await client.messages.create({ model: "claude-sonnet-4-6", max_tokens: 1024, system, tools, messages } as any);
+    resp = await client.messages.create({ model: MODEL_SMART, ...SMART_OPTS, max_tokens: 1024 + THINK_ROOM, system, tools, messages } as any);
     logClaude(userId, "companion", "sonnet", (resp as any).usage);
     guard++;
   }

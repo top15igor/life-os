@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getCurrentUser } from "@/lib/auth";
 import { logClaude } from "@/lib/usage";
 import { APP_KNOWLEDGE } from "@/lib/assistant";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 export const runtime = "nodejs";
 
@@ -34,7 +35,7 @@ ${APP_KNOWLEDGE}
   try {
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const msg = await client.messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 350,
       system,
       messages: [{ role: "user", content: q }],

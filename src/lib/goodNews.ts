@@ -5,6 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 export type NewsLang = "ru" | "en" | "uk" | "fr" | "es";
 export type GoodNews = { text: string; url: string | null };
@@ -31,7 +32,7 @@ export async function getGoodNews(lang: NewsLang, day: string, allowGenerate = t
 
   try {
     const resp = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 700,
       tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 } as any],
       messages: [{

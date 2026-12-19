@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Вопрос внутри обычной записи.
 //
@@ -20,9 +21,8 @@ export async function findQuestion(userId: string, text: string): Promise<string
   if (t.length < 12 || !MAYBE.test(t) || !process.env.ANTHROPIC_API_KEY) return null;
   try {
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 120,
-      temperature: 0,
       system: `Человек надиктовал запись в личный дневник. Найди в ней ВОПРОС, на который он реально ждёт ответа со стороны — факт, справку, объяснение, совет по делу.
 
 Верни сам вопрос одной строкой, своими словами, если он есть. Если вопроса нет — верни ровно: НЕТ.

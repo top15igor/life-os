@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Rate-limit и «остаток» аккаунта Anthropic. Берём из заголовков ответа API
 // (anthropic-ratelimit-*) — отдельного «покажи мой тариф» эндпоинта у Anthropic нет,
@@ -51,12 +52,12 @@ export async function getAnthropicRealCost(): Promise<RealCost> {
 export async function getAnthropicLimits(): Promise<AnthropicLimits> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return { ok: false, error: "Нет ключа ANTHROPIC_API_KEY в окружении." };
-  const model = "claude-haiku-4-5-20251001";
+  const model = MODEL_FAST;
   try {
     const client = new Anthropic({ apiKey: key, maxRetries: 0 });
     // Минимальный запрос (1 токен) — нужен только ради заголовков лимитов.
     const { response } = await client.messages
-      .create({ model, max_tokens: 1, messages: [{ role: "user", content: "." }] })
+      .create({ model, ...FAST_OPTS, max_tokens: 1, messages: [{ role: "user", content: "." }] })
       .withResponse();
     const g = (n: string) => response.headers.get(n);
     return {

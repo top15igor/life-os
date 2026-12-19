@@ -8,6 +8,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
 import { getFinanceData, getFinanceSummary, shiftMonth, currentMonth } from "./finance";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 type Lang = "ru" | "en" | "uk" | "fr" | "es";
 const LANG_NAME: Record<Lang, string> = { ru: "русском", en: "English", uk: "українській", fr: "français", es: "español" };
@@ -35,8 +36,8 @@ function persona(lang: Lang): string {
 async function run(userId: string, prompt: string): Promise<string | null> {
   try {
     const r = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 900,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 900 + THINK_ROOM,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "finance-coach", "sonnet", (r as any).usage);

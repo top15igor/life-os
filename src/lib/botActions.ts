@@ -27,6 +27,7 @@ import { listRules as listUserRules, addRule as addUserRule, dropRule as dropUse
 import { planBulk, rememberPlan } from "./bulkOps";
 import { converse as converseIdea, similarIdea, findIdea, resumeIdea, takeLastEntry, getDraft as getIdeaDraft, listIdeas, STATUS_LABEL, ideaTurnMessage } from "./ideas";
 import { resetVoiceHint } from "./voiceHints";
+import { MODEL_FAST, MODEL_SMART } from "@/lib/models";
 
 // ===== Агентный слой бота: понять ЯВНУЮ команду и выполнить её вместо пользователя. =====
 // routeMessage решает за ОДИН вызов: это действие, вопрос или дневниковая запись.
@@ -531,10 +532,10 @@ export async function routeMessage(text: string, userId?: string, tzOffset?: num
     //    дешёвый роутер хуже сильного, но несравнимо лучше несработавшего.
     let resp: any = null, lastErr: any = null;
     for (let i = 0; i < 3 && !resp; i++) {
-      try { resp = await attempt("claude-sonnet-4-6"); }
+      try { resp = await attempt(MODEL_SMART); }
       catch (e) { lastErr = e; if (!retryable(e) || i === 2) break; await sleep(400 * Math.pow(2, i)); }
     }
-    if (!resp) { try { resp = await attempt("claude-haiku-4-5-20251001"); } catch { throw lastErr; } }
+    if (!resp) { try { resp = await attempt(MODEL_FAST); } catch { throw lastErr; } }
     const blocks: any[] = resp.content.filter((c: any) => c.type === "tool_use");
     const block: any = blocks[0];
     const name = block?.name;

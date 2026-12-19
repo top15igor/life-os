@@ -3,6 +3,7 @@ import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
 import { getBookPrompt } from "./bookPrompts";
 import type { MorningPrefs } from "./morningPrefs";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Вечерний «вопрос для книги». По умолчанию — из банка (по самой тонкой главе
 // и темам/подсказкам пользователя). Если включён режим AI — генерируем тёплый
@@ -34,9 +35,8 @@ ${addressLine}Пиши на языке с кодом "${lang}" (ru/en/uk/fr). О
 ${recent}`;
 
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 200,
-      temperature: 0.6,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "evening", "haiku", (m as any).usage);

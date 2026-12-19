@@ -26,6 +26,7 @@ import { autoReleaseInactive } from "@/lib/heirs";
 import { syncPrivatAll } from "@/lib/privatbank";
 import { birthdayGreeting, isBirthdayToday, autoFillBirthdayFromTelegram } from "@/lib/birthday";
 import Anthropic from "@anthropic-ai/sdk";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -169,8 +170,8 @@ async function weeklyDigest(userId: string, lang: Lang): Promise<string | null> 
   const prompt = `Ты — AI-биограф дневника LIFE OS. Сделай тёплый короткий обзор недели пользователя на ${m.digestLang} языке по записям ниже: главные события, повторяющаяся тема, 1 инсайт и 1 мягкий совет на следующую неделю. 5–7 строк, по-человечески, без канцелярита.\n\nЗАПИСИ:\n${list}`;
   try {
     const r = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 600,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 600 + THINK_ROOM,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "weekly-digest", "sonnet", (r as any).usage);

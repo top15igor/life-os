@@ -3,6 +3,7 @@ import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
 import { searchMemories } from "./semanticMemory";
 import { semanticAll, type Sim } from "./vaultIndex";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Единый поиск по всему, что человек когда-либо сложил в LIFE OS.
 //
@@ -343,9 +344,8 @@ export async function answerFromEverything(userId: string, query: string, locale
       // умный бот или нет. Дешёвая собирала его так, что в ответ на размышление
       // о еде приезжал техпаспорт машины, а вместо ответа — «просто скажи, и я
       // расскажу». Экономия здесь окупается ровно один раз, а стыдно каждый.
-      model: "claude-sonnet-4-6",
-      max_tokens: 700,
-      temperature: 0.2,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 700 + THINK_ROOM,
       system: SYS,
       messages: [{ role: "user", content: `ВОПРОС: ${query}\n\nНАЙДЕНО У НЕГО:\n${ctx}\n\nОтветь на ${LANG[locale] || LANG.ru} языке.` }],
     });

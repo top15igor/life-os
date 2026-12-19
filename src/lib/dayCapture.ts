@@ -5,6 +5,7 @@ import { analyze } from "./ai";
 import { saveEntry } from "./saveEntry";
 import { normalizeMorningPrefs } from "./morningPrefs";
 import { userTzOffsetMin } from "./pushSchedule";
+import { FAST_OPTS, MODEL_FAST, MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // «Помогу зафиксировать день»: короткий диалог, который снимает ступор чистого листа.
 //
@@ -443,7 +444,7 @@ ${asked.map((a) => `— ${a}`).join("\n") || "(пока никаких)"}
 Верни ТОЛЬКО JSON: {"q": "вопрос", "chips": ["вариант", "вариант"]}`;
     try {
       const mw = await client().messages.create({
-        model: "claude-haiku-4-5-20251001", max_tokens: 200, temperature: 0.7,
+        model: MODEL_FAST, ...FAST_OPTS, max_tokens: 200,
         messages: [{ role: "user", content: widePrompt }],
       });
       logClaude(userId, "day-question", "haiku", (mw as any).usage);
@@ -478,7 +479,7 @@ ${answers.length ? `ОН ОТВЕТИЛ:\n${answers.map((a) => `— ${a.slice(0,
 
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001", max_tokens: 200, temperature: 0.7,
+      model: MODEL_FAST, ...FAST_OPTS, max_tokens: 200,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "day-question", "haiku", (m as any).usage);
@@ -521,7 +522,7 @@ ${body}
 
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001", max_tokens: 500, temperature: 0.6,
+      model: MODEL_FAST, ...FAST_OPTS, max_tokens: 500,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "day-draft", "haiku", (m as any).usage);
@@ -575,9 +576,8 @@ async function looksLikeFeedback(userId: string, text: string): Promise<boolean>
   if (t.length < 12 || !process.env.ANTHROPIC_API_KEY) return false;
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 8,
-      temperature: 0,
       system: "Человек сейчас разбирает свой день с ботом и видит черновик записи. Определи, что он написал: ЗАМЕЧАНИЕ О РАБОТЕ БОТА (жалуется на вопросы, на разбор, просит что-то делать иначе) или РАССКАЗ О ДНЕ (дополнение к записи). Ответь одним словом: feedback или day.",
       messages: [{ role: "user", content: t.slice(0, 600) }],
     });
@@ -595,9 +595,8 @@ async function replyToFeedback(userId: string, lang: Lang, text: string, asked: 
   if (!process.env.ANTHROPIC_API_KEY) return fallback;
   try {
     const m = await client().messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 300,
-      temperature: 0.4,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 300 + THINK_ROOM,
       system: `Человек разбирает свой день с ботом и сделал замечание о том, КАК бот это делает. Ответь ему коротко, 1-3 предложения, на языке ${LANG_NAME[lang]}.\n\nПРАВИЛА: согласись, если он прав, и скажи это прямо — без «извини» и без обещаний «я исправлюсь», ты не можешь себя переписать. Максимум ДВА предложения. НЕ пересказывай черновик и не повторяй его — он уже перед глазами. Если можешь предложить конкретный следующий вопрос — задай его прямо здесь, одной фразой. Если замечание про продукт целиком — скажи, что стоит оформить идеей.`,
       messages: [{ role: "user", content: `Уже задано вопросов: ${asked.length}\nВопросы: ${asked.map((x) => `«${x}»`).join("; ")}\n\nЕго замечание: ${text.slice(0, 600)}` }],
     });

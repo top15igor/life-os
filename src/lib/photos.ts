@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { embedToVectorString, embedBatch } from "./embeddings";
 import { logClaude } from "./usage";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // ===== Фотомодуль: интеллектуальный слой поверх ЧУЖОГО хранилища =====
 //
@@ -158,7 +159,7 @@ export type PhotoDescription = { caption: string; scene: string; tags: string[];
 export async function describePhoto(thumbB64: string, userId?: string): Promise<PhotoDescription | null> {
   try {
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 400,
       tools: [PHOTO_TOOL],
       tool_choice: { type: "tool", name: "describe_photo" },

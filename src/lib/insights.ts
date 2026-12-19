@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Стабильные ключи категорий инсайтов (язык-независимые, хранятся в БД).
 export const INSIGHT_CATEGORIES = [
@@ -53,7 +54,7 @@ export async function autosortInsights(userId: string): Promise<{ sorted: number
   let parsed: { i: number; category: string }[] = [];
   try {
     const resp = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 2000,
       system: sys,
       messages: [{ role: "user", content: list }],

@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { MODEL_SMART } from "@/lib/models";
 
 export type Ref = { id: string; date: string; summary: string };
 export type Link = { text: string; confidence: string; refs: string[] };
@@ -78,7 +79,7 @@ ${context}
 Построй связи СТРОГО на основе приведённых записей. НЕ выдумывай связей, которых нет в данных. Поле refs — это id записей из списка выше, которые подтверждают связь. confidence: low/medium/high. Если данных недостаточно — верни пустые массивы и заполни note. Все тексты пиши на языке целевой записи. Вызови инструмент life_intelligence.`;
 
   const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART,
     max_tokens: 1600,
     tools: [TOOL],
     tool_choice: { type: "tool", name: "life_intelligence" },

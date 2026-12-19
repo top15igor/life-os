@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { sendMessage, type SentMessage } from "./telegram";
 import { logClaude } from "./usage";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Самопроверка бота: агент-тестировщик, который «пишет» боту как живой человек и
 // сверяет ответы с ожидаемыми.
@@ -1067,7 +1068,7 @@ async function judgeAnswer(c: QualityCase, answer: string): Promise<string | nul
   if (!process.env.ANTHROPIC_API_KEY) return null; // без ключа просто не судим
   try {
     const m = await judge().messages.create({
-      model: "claude-haiku-4-5-20251001", max_tokens: 300, temperature: 0,
+      model: MODEL_FAST, ...FAST_OPTS, max_tokens: 300,
       system: JUDGE_SYS,
       messages: [{ role: "user", content: `РЕПЛИКА ЧЕЛОВЕКА:\n${c.say}\n\nЧЕГО ЖДЁМ:\n${c.expect}\n\nОТВЕТ БОТА:\n${answer.slice(0, 2000)}` }],
     });

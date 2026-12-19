@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Агент, который готовит фикс и открывает pull request.
 //
@@ -132,10 +133,10 @@ const FIX_SYS = `Ты — аккуратный инженер, который ч
 {"summary":"что и почему изменено, 1-3 предложения","risk":"чем это может аукнуться и как проверить","edits":[{"path":"src/...","old":"точный кусок из файла","new":"чем заменить"}]}`;
 
 async function askModel(system: string, prompt: string, maxTokens: number): Promise<any> {
-  const models = ["claude-sonnet-5", "claude-sonnet-4-6"];
+  const models = [MODEL_SMART];
   for (const model of models) {
     try {
-      const m = await client().messages.create({ model, max_tokens: maxTokens, temperature: 0.1, system, messages: [{ role: "user", content: prompt }] });
+      const m = await client().messages.create({ model, ...SMART_OPTS, max_tokens: maxTokens + THINK_ROOM, system, messages: [{ role: "user", content: prompt }] });
       logClaude(OWNER_ID, "fix-agent", "sonnet", (m as any).usage);
       const raw = m.content.filter((b) => b.type === "text").map((b: any) => b.text).join("").trim();
       return JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));

@@ -8,6 +8,7 @@ import {
 } from "./morningPrefs";
 import { localParts } from "./pushSchedule";
 import { MORNING_TAG } from "./biographer";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 const WEEKDAY_RU = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
 
@@ -168,9 +169,9 @@ ${prevPushes.join("\n---\n")}
 ${ctx.join("\n")}`;
 
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 300,
-      temperature: 0.6, // живее и естественнее; факты держат строгие правила в промпте
+      // живее и естественнее; факты держат строгие правила в промпте
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "morning", "haiku", (m as any).usage);

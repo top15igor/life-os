@@ -10,6 +10,7 @@ import { getLifeFacts } from "./lifeFacts";
 import { talkBlock } from "./talkLog";
 import { searchEverything } from "./vaultSearch";
 import { isOwner, architectureFacts } from "./architectureFacts";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Отвечает на вопрос пользователя по его записям (ассистент «спроси свою жизнь»).
 const ASK_LANG: Record<string, string> = { ru: "русском", en: "английском (English)", uk: "українській", fr: "французском (français)", es: "испанском (español)" };
@@ -167,8 +168,8 @@ ${convo}${talk}${found}
 ВОПРОС: ${question}`;
 
   const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 1400,
+    model: MODEL_SMART, ...SMART_OPTS,
+    max_tokens: 1400 + THINK_ROOM,
     messages: [{ role: "user", content: prompt }],
   });
   logClaude(userId, "biographer", "sonnet", (m as any).usage);

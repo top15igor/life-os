@@ -1,9 +1,11 @@
 import { supabaseAdmin } from "./supabaseAdmin";
+import { MODEL_FAST, MODEL_RATES, MODEL_SMART } from "@/lib/models";
 
-// Цены за 1М токенов (USD), приблизительно.
+// Цены за 1М токенов (USD). «sonnet» и «haiku» здесь — метки роли задачи (умная / быстрая), а не название модели:
+// какая модель за ними стоит и сколько она стоит — в models.ts (с 19.12.2026 обе роли на Claude Haiku 5.5).
 const RATES: Record<string, { in: number; out: number }> = {
-  sonnet: { in: 3, out: 15 },
-  haiku: { in: 1, out: 5 },
+  sonnet: MODEL_RATES[MODEL_SMART] ?? { in: 2, out: 10 },
+  haiku: MODEL_RATES[MODEL_FAST] ?? { in: 0.1, out: 0.5 },
 };
 
 // Себестоимость вызова Claude с учётом prompt caching:

@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
 import { normalizeMorningPrefs } from "./morningPrefs";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // 🎂 День рождения пользователя: бот сам поздравляет раз в год — тепло, лично и
 // с улыбкой. Дата хранится в users.birthday; если год неизвестен, ставим
@@ -141,9 +142,8 @@ ${entryLines || "(записей мало — поздравь тепло и о�
 ${dreamLines || "(нет данных)"}`;
 
     const r = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 700,
-      temperature: 0.9,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 700 + THINK_ROOM,
       messages: [{ role: "user", content: prompt }],
     });
     logClaude(userId, "birthday", "sonnet", (r as any).usage);

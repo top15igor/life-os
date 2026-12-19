@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { rulesForAnalysis } from "./userRules";
 import { logClaude } from "./usage";
 import { supabaseAdmin } from "./supabaseAdmin";
+import { FAST_OPTS, MODEL_FAST, MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 function client() {
   return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -200,7 +201,7 @@ function dropBotChores(a: Analysis): Analysis {
 export async function classifyIntent(text: string, userId?: string): Promise<"question" | "note"> {
   try {
     const msg = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 5,
       messages: [{ role: "user", content: `Сообщение пользователя в его личном дневнике. Определи намерение и ответь СТРОГО одним словом.
 
@@ -303,10 +304,10 @@ export async function analyze(text: string, userId?: string): Promise<Analysis> 
   //    доступнее при перегрузке). 3) Всё упало — бросаем (вызывающий сохранит сырьё).
   let lastErr: any;
   for (let i = 0; i < 3; i++) {
-    try { return await attempt("claude-sonnet-4-6"); }
+    try { return await attempt(MODEL_SMART); }
     catch (e) { lastErr = e; if (!retryable(e) || i === 2) break; await sleep(500 * Math.pow(2, i)); }
   }
-  try { return await attempt("claude-haiku-4-5-20251001"); }
+  try { return await attempt(MODEL_FAST); }
   catch (e) { lastErr = e; }
   throw lastErr;
 }
@@ -387,7 +388,7 @@ function savedTool(locale: string): Anthropic.Tool {
 export async function analyzeSaved(text: string, userId?: string, locale = "ru"): Promise<SavedAnalysis> {
   const lang = LANG_NAME[locale] || LANG_NAME.ru;
   const msg = await client().messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART,
     max_tokens: 1200,
     tools: [savedTool(locale)],
     tool_choice: { type: "tool", name: "save_knowledge" },
@@ -416,8 +417,8 @@ ${text}
 // Переписать запись в тёплое резюме ОТ ПЕРВОГО ЛИЦА (для обновления старых записей).
 export async function summarize(text: string, userId?: string): Promise<string> {
   const m = await client().messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 300,
+    model: MODEL_SMART, ...SMART_OPTS,
+    max_tokens: 300 + THINK_ROOM,
     messages: [{ role: "user", content: `Перепиши эту дневниковую запись в 1–2 тёплых живых предложения ОТ ПЕРВОГО ЛИЦА (от «я»), как будто это пишу я сам в свой дневник. НЕ пиши «человек»/«автор» и не используй третье лицо. Без канцелярита, на языке записи. Верни ТОЛЬКО само резюме, без кавычек и префиксов.
 
 Запись:

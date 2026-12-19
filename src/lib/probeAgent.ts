@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
 import { logError } from "./errorLog";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Агент-исследователь: непрерывно придумывает НОВЫЕ формулировки и проверяет,
 // понял ли их бот.
@@ -113,9 +114,8 @@ const GEN = `Ты придумываешь реплики для проверк�
 async function makeProbes(family: Family, n: number): Promise<string[]> {
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 500,
-      temperature: 1,
       system: GEN,
       messages: [{ role: "user", content: `Придумай ${n} РАЗНЫХ фраз на русском, которыми человек мог бы: ${family.what}.${
         // Фраза должна показывать на то, что у человека ДЕЙСТВИТЕЛЬНО записано,
@@ -145,9 +145,8 @@ const OWNER = "00000000-0000-0000-0000-000000000000";
 async function judge(probe: string, expect: string, reply: string): Promise<string | null> {
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 300,
-      temperature: 0,
       system: JUDGE,
       messages: [{ role: "user", content: `ЧЕЛОВЕК НАПИСАЛ:\n${probe}\n\nЧЕГО ЖДЁМ ОТ БОТА:\n${expect}\n\nБОТ ОТВЕТИЛ:\n${reply.slice(0, 2000)}` }],
     });

@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
 import { getEntries, cats, type Entry } from "./queries";
+import { MODEL_SMART } from "@/lib/models";
 
 export type HealthTrend = "worsening" | "stable" | "improving";
 export type HealthFocus = {
@@ -88,7 +89,7 @@ ${context}`;
 
   try {
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 600,
       tools: [TOOL],
       tool_choice: { type: "tool", name: "health_focus" },

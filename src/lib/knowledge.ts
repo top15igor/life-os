@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Ответ по личной Базе знаний: AI отвечает на вопрос, опираясь ТОЛЬКО на
 // сохранённые из Instagram материалы пользователя.
@@ -68,9 +69,9 @@ ${ctx}
 Вопрос: ${q}`;
 
   const msg = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-    model: "claude-sonnet-4-6",
+    model: MODEL_SMART, ...SMART_OPTS,
     // 800 не хватало на два рецепта — ответ обрывался на полуслове.
-    max_tokens: 1600,
+    max_tokens: 1600 + THINK_ROOM,
     messages: [{ role: "user", content: prompt }],
   });
   logClaude(userId, "knowledge_ask", "sonnet", (msg as any).usage);

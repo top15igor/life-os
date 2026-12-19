@@ -7,6 +7,7 @@ import { getChatVoice, voiceLine } from "./chatVoice";
 import { normalizeMorningPrefs } from "./morningPrefs";
 import { recallContext } from "./semanticMemory";
 import { getBookPrompt } from "./bookPrompts";
+import { FAST_OPTS, MODEL_FAST, MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // «Давай познакомимся»: тёплый онбординг-диалог, снимающий страх чистого листа.
 // Хитрость: человек не «ведёт дневник» — он просто отвечает другу на вопросы, а
@@ -282,7 +283,7 @@ ${last ? `\nПоследний ответ пользователя: "${last.slic
 
 Верни только само сообщение.`;
   try {
-    const m = await client().messages.create({ model: "claude-sonnet-4-6", max_tokens: 400, temperature: 0.8, messages: [{ role: "user", content: prompt }] });
+    const m = await client().messages.create({ model: MODEL_SMART, ...SMART_OPTS, max_tokens: 400 + THINK_ROOM, messages: [{ role: "user", content: prompt }] });
     logClaude(userId, "acquaint", "sonnet", (m as any).usage);
     const t = m.content.filter((b) => b.type === "text").map((b: any) => b.text).join(" ").trim();
     if (t) return t;
@@ -302,7 +303,7 @@ ${answers.map((a) => `— ${a.slice(0, 400)}`).join("\n")}
 
 Верни только текст первой страницы.`;
   try {
-    const m = await client().messages.create({ model: "claude-haiku-4-5-20251001", max_tokens: 300, temperature: 0.6, messages: [{ role: "user", content: prompt }] });
+    const m = await client().messages.create({ model: MODEL_FAST, ...FAST_OPTS, max_tokens: 300, messages: [{ role: "user", content: prompt }] });
     logClaude(userId, "acquaint-page", "haiku", (m as any).usage);
     return m.content.filter((b) => b.type === "text").map((b: any) => b.text).join(" ").trim();
   } catch {
@@ -411,7 +412,7 @@ ${answers.map((a) => `— ${a.slice(0, 400)}`).join("\n")}
 
 Верни только текст портрета.`;
   try {
-    const m = await client().messages.create({ model: "claude-haiku-4-5-20251001", max_tokens: 320, temperature: 0.6, messages: [{ role: "user", content: prompt }] });
+    const m = await client().messages.create({ model: MODEL_FAST, ...FAST_OPTS, max_tokens: 320, messages: [{ role: "user", content: prompt }] });
     logClaude(userId, "acquaint-portrait", "haiku", (m as any).usage);
     const body = m.content.filter((b) => b.type === "text").map((b: any) => b.text).join(" ").trim();
     if (!body) return PORTRAIT_EMPTY[lang] || PORTRAIT_EMPTY.ru;

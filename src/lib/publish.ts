@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { MODEL_SMART } from "@/lib/models";
 
 export type PublicVersion = { title: string; text: string; removed: string[] };
 export type PublishStatus = { published: boolean; title: string; text: string; privacy: string } | null;
@@ -39,7 +40,7 @@ ${src}
 """`;
   try {
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 700,
       tools: [TOOL],
       tool_choice: { type: "tool", name: "public_version" },

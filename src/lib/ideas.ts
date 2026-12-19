@@ -3,6 +3,7 @@ import { supabaseAdmin } from "./supabaseAdmin";
 import { sendMessage } from "./telegram";
 import { logClaude } from "./usage";
 import { appCheatsheet } from "./accountFacts";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Идеи от людей: надиктовал — обсудили — довели до формулировки — отдали
 // владельцу — видно, что с ней стало.
@@ -179,9 +180,8 @@ export async function converse(userId: string, text: string): Promise<Turn> {
     // знать, что уже есть и как это работает».
     const know = appCheatsheet("ru");
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 900,
-      temperature: 0.5,
+      model: MODEL_SMART, ...SMART_OPTS,
+      max_tokens: 900 + THINK_ROOM,
       system: [
         { type: "text" as const, text: `${SYS}\n\n${know}`, cache_control: { type: "ephemeral" as const } },
       ],
@@ -250,9 +250,8 @@ export async function summarize(userId: string, msgs?: Msg[]): Promise<Partial<I
   try {
     const dialog = list.map((x) => `${x.r === "u" ? "Автор" : "Ты"}: ${x.t}`).join("\n");
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 900,
-      temperature: 0.2,
       system: `Собери из разговора ПОСТАНОВКУ идеи по продукту LIFE OS. Пиши словами автора, не приукрашивай и НЕ ДОДУМЫВАЙ того, чего он не говорил: если чего-то не прозвучало, оставь поле пустым. Формулируй так, чтобы понял человек, который в разговоре не участвовал.\n\nВот что в продукте уже есть — если идея касается существующего раздела, назови его правильно:\n${appCheatsheet("ru")}`,
       tools: [{ ...FINISH, name: "idea", description: "Готовая постановка." }],
       tool_choice: { type: "tool", name: "idea" },

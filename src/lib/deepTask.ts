@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
 import { searchEverything, type Found } from "./vaultSearch";
+import { FAST_OPTS, MODEL_FAST, MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // «Перебери всё про здоровье и дай саммари» — долгая работа агента по всем
 // данным человека.
@@ -63,9 +64,8 @@ const REPORT = `Ты — внимательный помощник, которы
 async function squeeze(userId: string, chunk: string): Promise<string> {
   try {
     const m = await client().messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 900,
-      temperature: 0,
       messages: [{ role: "user", content: `${SQUEEZE}\n\n${chunk}` }],
     });
     logClaude(userId, "deep-squeeze", "haiku", (m as any).usage);
@@ -104,13 +104,12 @@ export async function deepSummary(userId: string, topic: string, locale = "ru"):
   const squeezed = (await Promise.all(chunks.map((c) => squeeze(userId, c)))).filter(Boolean).join("\n");
   const facts = squeezed || lines.join("\n").slice(0, 20000);
 
-  const models = ["claude-sonnet-5", "claude-sonnet-4-6"];
+  const models = [MODEL_SMART];
   for (const model of models) {
     try {
       const m = await client().messages.create({
-        model,
-        max_tokens: 1600,
-        temperature: 0.3,
+        model, ...SMART_OPTS,
+        max_tokens: 1600 + THINK_ROOM,
         system: REPORT,
         messages: [{ role: "user", content: `ТЕМА: ${t}\nСОБРАНО ИЗ: ${sources}\n\nФАКТЫ ИЗ ЕГО ЗАПИСЕЙ:\n${facts}\n\nОтветь на ${LANG[locale] || LANG.ru} языке.` }],
       });

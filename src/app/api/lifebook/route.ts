@@ -4,6 +4,7 @@ import { logClaude } from "@/lib/usage";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getBookMeta, bookVoicePreamble } from "@/lib/book";
 import Anthropic from "@anthropic-ai/sdk";
+import { MODEL_SMART } from "@/lib/models";
 
 export const runtime = "nodejs";
 
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const m = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 1200,
       tools: [TOOL],
       tool_choice: { type: "tool", name: "chapter" },

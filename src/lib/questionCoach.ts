@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { sendMessage } from "./telegram";
 import { logClaude } from "./usage";
+import { MODEL_SMART, SMART_OPTS, THINK_ROOM } from "@/lib/models";
 
 // Агент-редактор вопросов.
 //
@@ -85,11 +86,11 @@ const SYS = `Ты — редактор вопросов для личного д
 Верни ТОЛЬКО JSON: {"candidates":[{"theme":"","text":"","reason":"","replaces":""}]}`;
 
 async function ask(prompt: string): Promise<Candidate[]> {
-  const models = ["claude-sonnet-5", "claude-sonnet-4-6"];
+  const models = [MODEL_SMART];
   for (const model of models) {
     try {
       const m = await client().messages.create({
-        model, max_tokens: 2000, temperature: 0.7, system: SYS,
+        model, ...SMART_OPTS, max_tokens: 2000 + THINK_ROOM, system: SYS,
         messages: [{ role: "user", content: prompt }],
       });
       logClaude(OWNER_ID, "question-coach", "sonnet", (m as any).usage);

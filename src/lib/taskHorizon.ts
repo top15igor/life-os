@@ -11,6 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { logClaude } from "./usage";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { normalizeMorningPrefs } from "./morningPrefs";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 export type Horizon = "today" | "week" | "month";
 export const HORIZONS: Horizon[] = ["today", "week", "month"];
@@ -60,7 +61,7 @@ ${list}
 
 Ответь СТРОГО валидным JSON-массивом из ${tasks.length} строк, по одной на каждую задачу в том же порядке, каждая — одно из: "today", "week", "month". Без пояснений, только массив.`;
   try {
-    const m = await client().messages.create({ model: "claude-haiku-4-5-20251001", max_tokens: 800, temperature: 0.2, messages: [{ role: "user", content: prompt }] });
+    const m = await client().messages.create({ model: MODEL_FAST, ...FAST_OPTS, max_tokens: 800, messages: [{ role: "user", content: prompt }] });
     logClaude(userId, "task-horizon", "haiku", (m as any).usage);
     const raw = m.content.map((c: any) => (c.type === "text" ? c.text : "")).join("").trim();
     const json = raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1);

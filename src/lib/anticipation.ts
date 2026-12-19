@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { logClaude } from "./usage";
+import { MODEL_SMART } from "@/lib/models";
 
 // Антиципация по паттернам («Джарвис заметил…»): один проход AI над недавними
 // записями + открытыми делами/обещаниями + повторяющимися напоминаниями. Возвращает
@@ -73,7 +74,7 @@ export async function getAnticipation(userId: string, lang: Lang = "ru", tzOffse
       `4) Если сигнал слабый, надуманный, или ты не уверен в датах/логике — found=false. Лучше промолчать, чем выдать неточность: пользователь не должен ловить тебя на ерунде. ` +
       `При found=true: тёплая, конкретная, КРАТКАЯ подсказка — строго 1-2 коротких предложения на ${LANG_NAME[lang]} языке, от лица друга, по конкретике из записей. Не выдумывай фактов. Всегда вызывай инструмент anticipation.`;
     const resp = await new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }).messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 300,
       system,
       tools: [TOOL as any],

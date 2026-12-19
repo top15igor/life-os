@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { FAST_OPTS, MODEL_FAST } from "@/lib/models";
 
 // Устройства, которые слушают постоянно (Omi и подобные), присылают ВСЁ: рабочие
 // звонки, разговор в магазине, телевизор на фоне. Если лить это в дневник как
@@ -115,7 +116,7 @@ async function aiWorthKeeping(text: string): Promise<boolean> {
   try {
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const msg = await client.messages.create({
-      model: "claude-haiku-4-5-20251001",
+      model: MODEL_FAST, ...FAST_OPTS,
       max_tokens: 5,
       messages: [{ role: "user", content: `Это кусок расшифровки с носимого диктофона, который пишет весь день подряд. Реши, стоит ли это сохранять в личный дневник, и ответь СТРОГО одним словом.
 

@@ -3,6 +3,7 @@ import { logClaude } from "./usage";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { indexRow } from "./vaultIndex";
 import { getHandle } from "./handle";
+import { MODEL_SMART } from "@/lib/models";
 
 // kind: тип единицы медиатеки — 'book' | 'film' | 'series'. По умолчанию 'book'.
 export type MediaKind = "book" | "film" | "series";
@@ -338,7 +339,7 @@ export async function recommendBooks(userId: string, books: Book[], locale = "ru
     const msg = await client.messages.create({
       // Стоимость пишем в карточку расходов: этот вызов был одним из четырёх
       // «слепых пятен», из-за которых карточка недосчитывала реальный счёт.
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 900,
       tools: [TOOL as any],
       tool_choice: { type: "tool", name: "recommend" },
@@ -395,7 +396,7 @@ export async function bookFromImage(base64: string, mediaType: string): Promise<
   };
   try {
     const msg = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODEL_SMART,
       max_tokens: 300,
       tools: [TOOL as any],
       tool_choice: { type: "tool", name: "book" },
